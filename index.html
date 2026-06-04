@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanku - Manajemen Keuangan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-light bg-white border-bottom">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-wallet2 text-success me-2"></i> Finanku
+            </span>
+            <div class="position-relative">
+                <button class="btn btn-light position-relative" id="notifBell">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <!-- Notification Dropdown -->
+                <div class="notification-dropdown" id="notifDropdown">
+                    <div class="notification-header">
+                        <h6 class="mb-0">Notifikasi</h6>
+                        <button class="btn btn-sm btn-link" id="clearNotif">Hapus Semua</button>
+                    </div>
+                    <div class="notification-body" id="notifBody">
+                        <p class="text-muted text-center py-3">Tidak ada notifikasi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2">
+                <div class="list-group">
+                    <button type="button" class="list-group-item list-group-item-action active" data-page="dashboard">
+                        <i class="bi bi-house-door me-2"></i> Dashboard
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action" data-page="transactions">
+                        <i class="bi bi-arrow-left-right me-2"></i> Transaksi
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action" data-page="statistics">
+                        <i class="bi bi-bar-chart me-2"></i> Statistik
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-10">
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="page-content">
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h2 class="mb-4">My Money</h2>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card card-saldo">
+                                <div class="card-body">
+                                    <h6 class="text-white mb-3">TOTAL SALDO</h6>
+                                    <h2 class="text-white mb-2">Rp <span id="totalSaldo">0</span></h2>
+                                    <small class="text-white">Saldo Anda Bulan Ini</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-income">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="text-dark mb-3">TOTAL PEMASUKAN</h6>
+                                            <h2 class="text-dark mb-2">Rp <span id="totalIncome">0</span></h2>
+                                            <small class="text-muted">Pemasukan Bulan Ini</small>
+                                        </div>
+                                        <span class="badge bg-success-light text-success">+ 45.2%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-expense">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="text-dark mb-3">TOTAL PENGELUARAN</h6>
+                                            <h2 class="text-dark mb-2">Rp <span id="totalExpense">0</span></h2>
+                                            <small class="text-muted">Pengeluaran Bulan Ini</small>
+                                        </div>
+                                        <span class="badge bg-danger-light text-danger">- 38.1%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent & Charts -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Transaksi Terakhir</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recentTransactions">
+                                        <p class="text-muted text-center py-4">Belum ada transaksi</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Cash Flow</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="cashFlowChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Page -->
+                <div id="transactionsPage" class="page-content" style="display: none;">
+                    <h2 class="mb-4">Transaksi</h2>
+
+                    <!-- Quick Add Buttons -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <button class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#addTransactionModal" data-type="income">
+                                <i class="bi bi-arrow-down-left me-2"></i> Tambah Pemasukan
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#addTransactionModal" data-type="expense">
+                                <i class="bi bi-arrow-up-right me-2"></i> Tambah Pengeluaran
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter -->
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="filterType">
+                                <option value="">Semua Tipe</option>
+                                <option value="income">Pemasukan</option>
+                                <option value="expense">Pengeluaran</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filterCategory">
+                                <option value="">Semua Kategori</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="month" class="form-control" id="filterMonth">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-secondary w-100" id="clearFilter">Reset Filter</button>
+                        </div>
+                    </div>
+
+                    <!-- Transaction List -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="transactionsList">
+                                <p class="text-muted text-center py-4">Belum ada transaksi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Page -->
+                <div id="statisticsPage" class="page-content" style="display: none;">
+                    <h2 class="mb-4">Statistik</h2>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Pemasukan per Kategori</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="incomeChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Pengeluaran per Kategori</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="expenseChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Trend Bulanan</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11; pointer-events: none;">
+        <div id="notificationToast" class="toast" role="alert">
+            <div class="toast-header bg-success text-white">
+                <i class="bi bi-check-circle me-2"></i>
+                <strong class="me-auto" id="toastTitle">Notifikasi</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody">
+                Pemasukan berhasil ditambahkan
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal fade" id="addTransactionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Tambah Transaksi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="transactionForm">
+                        <input type="hidden" id="transactionId">
+                        <input type="hidden" id="transactionType" value="income">
+
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah</label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rp</span>
+                                <input type="number" class="form-control" id="amount" required min="0">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-select" id="category" required>
+                                <option value="">Pilih Kategori</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Deskripsi</label>
+                            <input type="text" class="form-control" id="description" placeholder="Deskripsi transaksi">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" class="form-control" id="date" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="saveTransactionBtn">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
